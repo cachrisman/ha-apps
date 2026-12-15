@@ -1,0 +1,42 @@
+configuration:
+  unifi_host:
+    name: UniFi Host
+    description: >-
+      IP address of your UniFi controller. Usually your gateway/router,
+      e.g. 192.168.1.1 or the IP of a UDM/Cloud Key.
+  unifi_username:
+    name: UniFi Username
+    description: >-
+      Local admin account for the UniFi API (Settings > Admins in the
+      UniFi console). A cloud/SSO account will not work here.
+  unifi_password:
+    name: UniFi Password
+    description: Password for the UniFi admin account above.
+  unifi_site:
+    name: UniFi Site
+    description: >-
+      UniFi site name to manage. Almost always "default" unless you have
+      multiple sites configured in the UniFi console.
+  admin_password:
+    name: Admin Dashboard Password
+    description: >-
+      Password for the portal's own admin dashboard at /admin. Not your
+      UniFi password — pick something new, not the "changeme" default.
+  session_secret:
+    name: Session Secret
+    description: >-
+      Random string used to sign session cookies. Any long random value
+      works; change it from the default before going live.
+  debug_lease_minutes:
+    name: Debug Lease Minutes
+    description: >-
+      How many minutes of WiFi access "Debug mode" grants on a correct
+      answer, for testing on a real tablet without waiting out a full lease.
+  ha_webhook_url:
+    name: HA Advancement Webhook URL (optional)
+    description: >-
+      Where the portal POSTs { kid, signal: "ready_to_advance" } when a
+      kid is ready for the next level. To get this URL: in Home Assistant,
+      go to Settings > Automations > Create Automation > Add Trigger >
+      Webhook, save the automation, then copy its generated URL here.
+      Leave blank to skip advancement notifications.

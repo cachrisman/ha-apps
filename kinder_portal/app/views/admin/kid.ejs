@@ -1,0 +1,207 @@
+<%- include('../layout', { title: kid.name + ' — detail', accentColor: kid.accentColor || '#4ECDC4', bodyClass: 'admin-body' }) %>
+<%
+  function fmtTime(ms) { return ms == null ? '—' : (ms / 1000).toFixed(1) + 's'; }
+  function fmtResult(r) { return r === 'success' ? '✓' : (r === 'failure' ? '✗' : '·'); }
+  function sig(pass) { return pass === true ? '✓' : (pass === null ? '–' : '✗'); }
+  function heatColor(avgMs) {
+    if (avgMs == null) return '#555';
+    if (avgMs < 1000) return '#4CAF50';
+    if (avgMs < 2000) return '#FFC107';
+    if (avgMs < 3000) return '#FF8C00';
+    return '#FF3B3B';
+  }
+  var posMap = {};
+  (posAvg30 || []).forEach(function(p) { posMap[p.position] = p.avg_ms; });
+%>
+<header class="admin-header">
+  <h1><a href="<%= basePath %>/admin">← Dashboard</a> / <%= kid.name %></h1>
+  <form method="post" action="<%= basePath %>/admin/logout"><button type="submit" class="link-btn">Log out</button></form>
+</header>
+
+<main class="admin-main">
+  <section class="panel" style="--accent: <%= kid.accentColor || '#888' %>;">
+    <div class="panel-head">
+      <h2><%= kid.name %></h2>
+      <span class="badge">Level <%= kid.level %></span>
+    </div>
+    <dl class="panel-meta">
+      <dt>Active challenge</dt>
+      <dd><% if (kid.activeChallenge) { %><code><%= kid.activeChallenge.id %></code> — <%= kid.activeChallenge.prompt %><% } else { %><em>none</em><% } %></dd>
+      <dt>Getting started</dt>
+      <dd><span class="gs gs-<%= status.state %>"><%= status.label %></span><% if (status.state === 'active' && status.remaining != null) { %> — <%= status.remaining %> days left<% } %></dd>
+      <dt>Averages (last 10)</dt>
+      <dd>Time <strong><%= fmtTime(avgTime) %></strong> · Hints <strong><%= avgHints == null ? '—' : avgHints %></strong></dd>
+    </dl>
+  </section>
+
+  <section class="panel">
+    <h2>Advancement signals</h2>
+    <ul class="signals">
+      <% advancement.signals.forEach(function (s) { %>
+        <li class="signal signal-<%= s.pass === true ? 'green' : (s.pass === null ? 'skip' : 'red') %>">
+          <span class="signal-mark"><%= sig(s.pass) %></span>
+          <span class="signal-label"><%= s.label %></span>
+          <% if (s.detail) { %><span class="signal-detail"><%= s.detail %></span><% } %>
+        </li>
+      <% }); %>
+    </ul>
+    <% if (advancement.allGreen) { %>
+      <p class="ready-banner">Ready to advance — consider activating the next curriculum item.</p>
+    <% } %>
+  </section>
+
+  <% if (speedData && speedData.length > 0) { %>
+  <section class="panel">
+    <h2>Speed trend <span class="muted">(last 30 sessions)</span></h2>
+    <canvas id="speed-chart" height="160"></canvas>
+  </section>
+  <% } %>
+
+  <% if (hintData && hintData.length > 0) { %>
+  <section class="panel">
+    <h2>Hints per day <span class="muted">(last 30 days)</span></h2>
+    <canvas id="hint-chart" height="120"></canvas>
+  </section>
+  <% } %>
+
+  <% if (posAvg30 && posAvg30.length > 0) { %>
+  <section class="panel">
+    <h2>Hesitation heatmap <span class="muted">(last 30 sessions)</span></h2>
+    <% if (weakestPos) { %>
+      <p class="muted weakest-callout">
+        <%= kid.name %> hesitates most on digit position <%= weakestPos.position + 1 %>
+        (<%= (weakestPos.avg_ms / 1000).toFixed(1) %>s avg)
+      </p>
+    <% } %>
+    <div class="heatmap">
+      <% if (kid.activeChallenge) {
+           var digits = kid.activeChallenge.answer.replace(/\D/g, '').split('');
+           for (var i = 0; i < digits.length; i++) {
+             if (i > 0 && i % 4 === 0) { %>
+               <span class="heatmap-sep">·</span>
+             <% } %>
+             <span class="heatmap-digit" style="background: <%= heatColor(posMap[i]) %>;"
+                   title="pos <%= i %>: <%= posMap[i] != null ? (posMap[i]/1000).toFixed(1)+'s avg' : 'no data' %>">
+               <%= digits[i] %>
+             </span>
+          <% } %>
+      <% } %>
+    </div>
+    <div class="heatmap-legend">
+      <span style="background:#4CAF50"></span>&lt;1s
+      <span style="background:#FFC107"></span>1–2s
+      <span style="background:#FF8C00"></span>2–3s
+      <span style="background:#FF3B3B"></span>&gt;3s
+      <span style="background:#555"></span>no data
+    </div>
+  </section>
+  <% } %>
+
+  <section class="panel">
+    <h2>Session history <span class="muted">(<%= total %> total)</span></h2>
+    <% if (sessions.length === 0) { %>
+      <p class="muted">No data yet.</p>
+    <% } else { %>
+      <table class="sessions">
+        <thead><tr><th>#</th><th>When</th><th>Challenge</th><th>GS</th><th>Hints</th><th>Attempt</th><th>Result</th><th>1st keypress</th><th>Total</th></tr></thead>
+        <tbody>
+          <% sessions.forEach(function (s) { %>
+            <tr>
+              <td><%= s.id %></td>
+              <td><%= s.timestamp %></td>
+              <td><code><%= s.challenge_id %></code></td>
+              <td><%= s.is_getting_started ? 'Y' : 'N' %></td>
+              <td><%= s.hints_used || 0 %></td>
+              <td><%= s.attempt_number %></td>
+              <td class="result-<%= s.result %>"><%= fmtResult(s.result) %></td>
+              <td><%= fmtTime(s.time_to_first_keypress_ms) %></td>
+              <td><%= fmtTime(s.total_time_ms) %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+
+      <nav class="pager">
+        <% if (page > 1) { %><a href="<%= basePath %>/admin/kid/<%= kid.id %>?page=<%= page - 1 %>">← Prev</a><% } %>
+        <span>Page <%= page %> / <%= totalPages %></span>
+        <% if (page < totalPages) { %><a href="<%= basePath %>/admin/kid/<%= kid.id %>?page=<%= page + 1 %>">Next →</a><% } %>
+      </nav>
+    <% } %>
+  </section>
+</main>
+
+<% if ((speedData && speedData.length > 0) || (hintData && hintData.length > 0)) { %>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  var accent = '<%= (kid.accentColor || "#4ECDC4").replace(/'/g, "") %>';
+  Chart.defaults.color = '#aaa';
+  Chart.defaults.borderColor = '#2a3a4a';
+
+  <% if (speedData && speedData.length > 0) { %>
+  (function () {
+    var raw = <%- JSON.stringify(speedData) %>;
+    var labels = raw.map(function(d, i) { return '#' + (i + 1); });
+    var values = raw.map(function(d) { return d.y; });
+    var pointColors = raw.map(function(d) {
+      return d.result === 'success' ? '#4CAF50' : '#FF3B3B';
+    });
+    new Chart(document.getElementById('speed-chart'), {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Total time (s)',
+          data: values,
+          borderColor: accent,
+          backgroundColor: accent + '22',
+          pointBackgroundColor: pointColors,
+          pointRadius: 5,
+          tension: 0.3,
+          fill: true,
+          spanGaps: true,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { title: { display: true, text: 'seconds' }, beginAtZero: true },
+          x: { title: { display: true, text: 'session' } }
+        }
+      }
+    });
+  })();
+  <% } %>
+
+  <% if (hintData && hintData.length > 0) { %>
+  (function () {
+    var raw = <%- JSON.stringify(hintData) %>;
+    new Chart(document.getElementById('hint-chart'), {
+      type: 'bar',
+      data: {
+        labels: raw.map(function(d) { return d.date; }),
+        datasets: [{
+          label: 'Hints used',
+          data: raw.map(function(d) { return d.total_hints; }),
+          backgroundColor: accent + 'aa',
+          borderColor: accent,
+          borderWidth: 1,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { title: { display: true, text: 'hints' }, beginAtZero: true, ticks: { stepSize: 1 } },
+          x: { title: { display: true, text: 'date' } }
+        }
+      }
+    });
+  })();
+  <% } %>
+})();
+</script>
+<% } %>
+</body>
+</html>

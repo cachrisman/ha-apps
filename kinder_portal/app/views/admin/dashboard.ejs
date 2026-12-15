@@ -1,0 +1,114 @@
+<%- include('../layout', { title: 'Admin dashboard', accentColor: '#4ECDC4', bodyClass: 'admin-body' }) %>
+<%
+  function fmtTime(ms) { return ms == null ? '—' : (ms / 1000).toFixed(1) + 's'; }
+  function fmtResult(r) { return r === 'success' ? '✓' : (r === 'failure' ? '✗' : '·'); }
+%>
+<header class="admin-header">
+  <h1>Kinder Portal</h1>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <a href="<%= basePath %>/admin/kids-json">Edit kids.json</a>
+    <a href="<%= basePath %>/admin/unifi-check">Check UniFi setup</a>
+    <form method="post" action="<%= basePath %>/admin/logout"><button type="submit" class="link-btn">Log out</button></form>
+  </div>
+</header>
+
+<main class="admin-main">
+  <section class="debug-bar <%= debugMode ? 'on' : '' %>">
+    <div>
+      <strong>Debug mode:</strong>
+      <%= debugMode ? 'ON' : 'OFF' %>
+      <span class="muted">
+        <% if (debugMode) { %>
+          — successful entries grant only <%= debugLeaseMinutes %>-minute leases
+        <% } else { %>
+          — successful entries grant the normal 8-hour lease
+        <% } %>
+      </span>
+    </div>
+    <form method="post" action="<%= basePath %>/admin/debug-toggle" class="inline-form">
+      <button type="submit" class="small-btn"><%= debugMode ? 'Turn debug OFF' : 'Turn debug ON' %></button>
+    </form>
+  </section>
+
+  <section class="kid-panels">
+    <% kids.forEach(function (k) { %>
+      <article class="panel" style="--accent: <%= k.kid.accentColor || '#888' %>;">
+        <div class="panel-head">
+          <h2><a href="<%= basePath %>/admin/kid/<%= k.kid.id %>"><%= k.kid.name %></a></h2>
+          <span class="badge">Level <%= k.kid.level %></span>
+        </div>
+        <% if (k.kid.activeChallenge) { %>
+          <a class="test-link" href="<%= basePath %>/admin/test/<%= k.kid.id %>">▶ Test <%= k.kid.name %>'s flow</a>
+        <% } %>
+
+        <dl class="panel-meta">
+          <dt>Active challenge</dt>
+          <dd>
+            <% if (k.kid.activeChallenge) { %>
+              <code><%= k.kid.activeChallenge.id %></code> — <%= k.kid.activeChallenge.prompt %>
+            <% } else { %>
+              <em>none active</em>
+            <% } %>
+          </dd>
+          <dt>Getting started</dt>
+          <dd>
+            <span class="gs gs-<%= k.status.state %>"><%= k.status.label %></span>
+            <% if (k.status.state === 'active' && k.status.remaining != null) { %>
+              — <%= k.status.remaining %> day<%= k.status.remaining === 1 ? '' : 's' %> left
+            <% } %>
+            <form method="post" action="<%= basePath %>/admin/toggle-getting-started/<%= k.kid.id %>" class="inline-form">
+              <button type="submit" class="small-btn">
+                Force getting started <%= k.kid.gettingStartedFlag ? 'OFF' : 'ON' %>
+              </button>
+            </form>
+          </dd>
+        </dl>
+
+        <h3>Last 10 sessions</h3>
+        <% if (k.sessions.length === 0) { %>
+          <p class="muted">No data yet.</p>
+        <% } else { %>
+          <table class="sessions">
+            <thead><tr><th>When</th><th>Hints</th><th>Result</th><th>Time</th></tr></thead>
+            <tbody>
+              <% k.sessions.forEach(function (s) { %>
+                <tr>
+                  <td><%= s.timestamp %></td>
+                  <td><%= s.hints_used || 0 %></td>
+                  <td class="result-<%= s.result %>"><%= fmtResult(s.result) %></td>
+                  <td><%= fmtTime(s.total_time_ms) %></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        <% } %>
+      </article>
+    <% }); %>
+  </section>
+
+  <section class="panel global-panel">
+    <h2>Curriculum control</h2>
+    <table class="sessions">
+      <thead><tr><th>Kid</th><th>Active item</th><th>Progress</th><th>Next</th><th></th></tr></thead>
+      <tbody>
+        <% kids.forEach(function (k) { %>
+          <tr>
+            <td><%= k.kid.name %></td>
+            <td><%= k.phase.activeId ? k.phase.activeId : '—' %></td>
+            <td><%= k.phase.activeIndex || 0 %> / <%= k.phase.total %></td>
+            <td><%= k.phase.nextId ? k.phase.nextId : 'none' %></td>
+            <td>
+              <% if (k.phase.nextId) { %>
+                <form method="post" action="<%= basePath %>/admin/activate-next/<%= k.kid.id %>" class="inline-form">
+                  <button type="submit" class="small-btn">Activate next →</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>

@@ -9,6 +9,7 @@ Settings > Apps > App store > ⋮ > Repositories, add `https://github.com/cachri
 ## Apps
 
 - [whatsapp_mcp](whatsapp_mcp/README.md): WhatsApp MCP server for Claude, reached through the Cloudflared app.
+- [kinder_portal](kinder_portal/README.md): UniFi captive portal that has kids enter a parent's phone number before their tablet gets internet.
 
 ## Releasing a change
 

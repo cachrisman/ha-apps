@@ -1,0 +1,15 @@
+<%- include('layout', { title: 'Ask a parent', accentColor: '#FF6B6B', bodyClass: 'portal-body' }) %>
+<main class="screen unknown-screen">
+  <div class="unknown-emoji">🔒</div>
+  <h1>Hello!</h1>
+  <% if (typeof noChallenge !== 'undefined' && noChallenge) { %>
+    <p>There's nothing to practise right now. Please ask a parent.</p>
+  <% } else { %>
+    <p>This tablet isn't set up yet.<br>Please ask a parent to add it.</p>
+  <% } %>
+  <% if (mac) { %>
+    <p class="mac-hint">Device: <code><%= mac %></code></p>
+  <% } %>
+</main>
+</body>
+</html>

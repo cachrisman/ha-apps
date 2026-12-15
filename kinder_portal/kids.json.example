@@ -1,0 +1,79 @@
+{
+  "kids": {
+    "aa:bb:cc:dd:ee:01": {
+      "id": "alex",
+      "name": "Alex",
+      "level": 1,
+      "accentColor": "#FF6B6B",
+      "getting_started": true,
+      "getting_started_start": "2026-07-04",
+      "getting_started_days": 21,
+      "curriculum": [
+        {
+          "id": "mum_phone",
+          "type": "number_sequence",
+          "prompt": "Enter Mum's number",
+          "answer": "01701234567",
+          "active_from": "2026-07-04"
+        },
+        {
+          "id": "dad_phone",
+          "type": "number_sequence",
+          "prompt": "Enter Dad's number",
+          "answer": "01761234567",
+          "active_from": null
+        }
+      ]
+    },
+    "aa:bb:cc:dd:ee:02": {
+      "id": "sam",
+      "name": "Sam",
+      "level": 2,
+      "accentColor": "#4ECDC4",
+      "getting_started": true,
+      "getting_started_start": "2026-07-04",
+      "getting_started_days": 21,
+      "curriculum": [
+        {
+          "id": "mum_phone",
+          "type": "number_sequence",
+          "prompt": "Enter Mum's number",
+          "answer": "01701234567",
+          "active_from": "2026-07-04"
+        },
+        {
+          "id": "dad_phone",
+          "type": "number_sequence",
+          "prompt": "Enter Dad's number",
+          "answer": "01761234567",
+          "active_from": null
+        }
+      ]
+    },
+    "aa:bb:cc:dd:ee:03": {
+      "id": "robin",
+      "name": "Robin",
+      "level": 3,
+      "accentColor": "#FFB347",
+      "getting_started": true,
+      "getting_started_start": "2026-07-04",
+      "getting_started_days": 21,
+      "curriculum": [
+        {
+          "id": "mum_phone",
+          "type": "number_sequence",
+          "prompt": "Enter Mum's number",
+          "answer": "01701234567",
+          "active_from": "2026-07-04"
+        },
+        {
+          "id": "dad_phone",
+          "type": "number_sequence",
+          "prompt": "Enter Dad's number",
+          "answer": "01761234567",
+          "active_from": null
+        }
+      ]
+    }
+  }
+}

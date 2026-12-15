@@ -1,0 +1,47 @@
+# Home Assistant app manifest for Kinder Portal, installed from the ha-apps
+# repository (Settings -> Apps -> App store -> Repositories). See README.md.
+name: "Kinder Portal"
+description: "Captive portal that teaches children a parent's phone number before granting WiFi."
+version: "1.0.10"
+slug: "kinder_portal"
+init: false
+arch:
+  - aarch64
+  - amd64
+# Host port 80, mapped to the app's internal port 3000. UniFi's "External
+# Portal Server" field only accepts a bare IPv4 address (no scheme, no
+# port) -- confirmed 2026-07-04 against a real UDM Pro, and matches
+# documented behavior of other external-UniFi-portal projects -- so it
+# always targets port 80 implicitly. Ingress (for /admin in the HA sidebar)
+# connects to ingress_port directly over the internal docker network and
+# is unaffected by this host-port mapping.
+ports:
+  3000/tcp: 80
+ports_description:
+  3000/tcp: "Portal web UI (port 80 required for UniFi's External Portal Server field)"
+ingress: true
+ingress_port: 3000
+panel_icon: mdi:cellphone-key
+panel_title: "Kinder Portal"
+# Give the add-on read/write access to /config so kids.json lives alongside HA config,
+# editable from the File editor add-on. SQLite data persists in the add-on's /data.
+map:
+  - config:rw
+options:
+  unifi_host: "192.168.1.1"
+  unifi_username: "admin"
+  unifi_password: ""
+  unifi_site: "default"
+  admin_password: ""
+  session_secret: "change-this-to-a-random-string"
+  debug_lease_minutes: 2
+  ha_webhook_url: ""
+schema:
+  unifi_host: str
+  unifi_username: str
+  unifi_password: password
+  unifi_site: str
+  admin_password: password
+  session_secret: str
+  debug_lease_minutes: int
+  ha_webhook_url: str

@@ -1,0 +1,16 @@
+<%- include('layout', { title: 'You did it!', accentColor: '#6BCB77', bodyClass: 'portal-body' }) %>
+<main class="screen success-screen">
+  <div class="success-emoji">🎉</div>
+  <h1>You did it!</h1>
+  <p>Connecting you now…</p>
+</main>
+<script>
+  (function () {
+    var url = <%- JSON.stringify(returnUrl || '') %>;
+    setTimeout(function () {
+      if (url) { window.location.href = url; }
+    }, 2000);
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<%- include('../layout', { title: 'Admin login', accentColor: '#4ECDC4', bodyClass: 'admin-body' }) %>
+<main class="admin-login">
+  <h1>Kinder Portal — Admin</h1>
+  <% if (error) { %><p class="error-banner"><%= error %></p><% } %>
+  <form method="post" action="<%= basePath %>/admin/login" class="login-form">
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" autofocus autocomplete="current-password">
+    <button type="submit">Log in</button>
+  </form>
+</main>
+</body>
+</html>

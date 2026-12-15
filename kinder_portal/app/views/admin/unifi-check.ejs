@@ -1,0 +1,47 @@
+<%- include('../layout', { title: 'UniFi setup check', accentColor: '#4ECDC4', bodyClass: 'admin-body' }) %>
+<%
+  function markFor(status) { return status === 'pass' ? '✓' : (status === 'unknown' ? '–' : '✗'); }
+  function classFor(status) { return status === 'pass' ? 'green' : (status === 'unknown' ? 'skip' : 'red'); }
+%>
+<header class="admin-header">
+  <h1>UniFi setup check</h1>
+  <a href="<%= basePath %>/admin">← Back to dashboard</a>
+</header>
+
+<main class="admin-main">
+  <p class="help-text">
+    Read-only checks against your UniFi controller, matching the setup steps in
+    HOME_ASSISTANT.md. Nothing here ever changes UniFi settings — only the UniFi
+    console can do that. Some checks report "–" (unknown) instead of pass/fail
+    when UniFi's API doesn't expose a field we can check with full confidence;
+    verify those manually.
+  </p>
+
+  <% if (error) { %><p class="error-banner"><%= error %></p><% } %>
+
+  <% if (!error) { %>
+    <section class="panel">
+      <% if (allGreen) { %>
+        <p class="ready-banner">Everything checked out green.</p>
+      <% } %>
+      <ul class="signals">
+        <% checks.forEach(function (c) { %>
+          <li class="signal signal-<%= classFor(c.status) %>">
+            <span class="signal-mark"><%= markFor(c.status) %></span>
+            <span class="signal-label"><%= c.label %></span>
+            <% if (c.detail) { %><span class="signal-detail"><%= c.detail %></span><% } %>
+          </li>
+          <% if (c.fix) { %>
+            <li class="signal-fix"><em><%= c.fix %></em></li>
+          <% } %>
+        <% }); %>
+      </ul>
+    </section>
+  <% } %>
+
+  <form method="get" action="<%= basePath %>/admin/unifi-check" style="margin-top:16px;">
+    <button type="submit" class="small-btn">Re-check</button>
+  </form>
+</main>
+</body>
+</html>

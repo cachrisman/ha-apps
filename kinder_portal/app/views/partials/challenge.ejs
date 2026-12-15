@@ -1,0 +1,83 @@
+<%
+  // Shared challenge screen for all three levels. Branches on kid.level.
+  var answerStr = digits.join('');
+  var hiddenSet = {};
+  hiddenPositions.forEach(function (p) { hiddenSet[p] = true; });
+  var showHints = kid.level === 2 || kid.level === 3;
+  var keypadLayout = showHints ? '1,2,3,4,5,6,7,8,9,,0,BKSP' : '1,2,3,4,5,6,7,8,9,,0,';
+  // Group digits in fours (4 / 4 / 4 …) for readable chunking.
+  function isSeparatorBefore(i) { return i > 0 && i % 4 === 0; }
+  var isTestMode = locals.testMode === true;
+  var isDebugMode = locals.debugMode === true;
+%>
+<% if (isTestMode) { %>
+  <div class="env-banner test"><strong>TEST PREVIEW</strong> — admin walkthrough, no internet is granted. <a href="<%= basePath %>/admin">← back to admin</a></div>
+<% } else if (isDebugMode) { %>
+  <div class="env-banner debug"><strong>DEBUG MODE</strong> — short lease in effect</div>
+<% } %>
+<main id="portal" class="screen level-<%= kid.level %>"
+      data-base-path="<%= basePath %>"
+      data-level="<%= kid.level %>"
+      <% if (kid.level === 1) { %>data-answer="<%= answerStr %>"<% } %>
+      data-answer-length="<%= answerLength %>"
+      data-hidden='<%= JSON.stringify(hiddenPositions) %>'
+      data-session-id="<%= sessionId %>"
+      data-return-url="<%= returnUrl %>"
+      data-unlimited="<%= hintsUnlimited ? 'true' : 'false' %>"
+      data-hints-max="<%= hintsMax == null ? '' : hintsMax %>"
+      data-initial-reveal="<%= initialReveal ? 'true' : 'false' %>"
+      data-digits="<%= keypadLayout %>">
+
+  <p class="greeting">Hi <%= kid.name %>! 👋</p>
+
+  <% if (kid.level === 3 && challenge && challenge.prompt) { %>
+    <p class="challenge-prompt"><%= challenge.prompt %></p>
+  <% } else if (challenge && challenge.prompt) { %>
+    <p class="challenge-prompt subtle"><%= challenge.prompt %></p>
+  <% } %>
+
+  <div id="display" class="number-display" aria-label="Number to enter">
+    <% for (var i = 0; i < answerLength; i++) { %>
+      <% if (isSeparatorBefore(i)) { %><span class="sep">·</span><% } %>
+      <% var hidden = hiddenSet[i]; %>
+      <span class="dchar <%= hidden ? 'hidden' : '' %>" data-pos="<%= i %>"><%= hidden ? '●' : digits[i] %></span>
+    <% } %>
+  </div>
+
+  <div id="entry" class="entry-row" aria-label="Your answer">
+    <% for (var j = 0; j < answerLength; j++) { %>
+      <% if (isSeparatorBefore(j)) { %><span class="sep">·</span><% } %>
+      <span class="box" data-pos="<%= j %>"></span>
+    <% } %>
+  </div>
+
+  <p id="message" class="message" role="status" aria-live="polite"></p>
+
+  <div class="controls">
+    <% if (showHints) { %>
+      <button id="hint-btn" type="button" class="hint-btn"
+              <%= hintsUnlimited ? 'data-unlimited="true"' : '' %>>💡 Hint</button>
+      <button id="submit-btn" type="button" class="submit-btn" hidden>Done ✓</button>
+    <% } %>
+  </div>
+
+  <div id="keypad" class="keypad" role="group" aria-label="Number keypad"></div>
+
+  <div id="celebration" class="celebration" hidden>
+    <div class="celebration-inner">
+      <div class="celebration-emoji">🎉</div>
+      <p class="celebration-text">Yay! You did it!</p>
+    </div>
+  </div>
+
+  <div id="parent-help" class="celebration parent-help" hidden>
+    <div class="celebration-inner">
+      <div class="celebration-emoji">👋</div>
+      <p class="celebration-text">You got it right!</p>
+      <p class="parent-help-sub">Ask a parent to help connect you to the internet.</p>
+    </div>
+  </div>
+</main>
+<script src="<%= basePath %>/portal.js"></script>
+</body>
+</html>

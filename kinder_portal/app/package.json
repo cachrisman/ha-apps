@@ -1,0 +1,17 @@
+{
+  "name": "kinder-portal",
+  "version": "1.0.0",
+  "description": "Captive portal that teaches children parent phone numbers before granting WiFi access",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "^12.10.0",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0"
+  }
+}

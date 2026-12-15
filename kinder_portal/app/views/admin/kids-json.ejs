@@ -1,0 +1,21 @@
+<%- include('../layout', { title: 'kids.json editor', accentColor: '#4ECDC4', bodyClass: 'admin-body' }) %>
+<main class="admin-main">
+  <header class="admin-header">
+    <h1>Edit kids.json</h1>
+    <a href="<%= basePath %>/admin">← Back to dashboard</a>
+  </header>
+
+  <% if (success) { %><p class="success-banner">Saved.</p><% } %>
+  <% if (error) { %><p class="error-banner"><%= error %></p><% } %>
+
+  <p class="help-text">Edit the raw kids.json below. Changes take effect immediately — no restart needed.</p>
+
+  <form method="post" action="<%= basePath %>/admin/kids-json" style="margin-top:16px;">
+    <textarea name="json" rows="30" style="width:100%;font-family:monospace;font-size:14px;padding:8px;background:var(--bg-soft);color:var(--text);border:2px solid var(--bg-soft);border-radius:8px;"><%= json %></textarea>
+    <div style="margin-top:12px;">
+      <button type="submit" style="padding:10px 20px;font-size:16px;font-weight:700;border-radius:8px;border:none;background:#4ECDC4;color:#0F1B2D;cursor:pointer;">Save</button>
+    </div>
+  </form>
+</main>
+</body>
+</html>
