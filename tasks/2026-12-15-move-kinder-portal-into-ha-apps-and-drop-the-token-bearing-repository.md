@@ -85,3 +85,13 @@ Install Kinder Portal from the public ha-apps repository instead of its private 
 No Home Assistant config references the old app's hostname. The `Kinder Portal Webhook` automation is triggered by the portal, so it is unaffected.
 
 AC-1 check (2026-12-15): `git grep` at bb61e30 over `kinder_portal/` for the kids' names, both parents' numbers, the surname and the three real tablet MACs finds nothing.
+
+
+## Switch to the ha-apps app (2026-12-15)
+
+- `cf08bb7d_kinder_portal` 1.0.10 is installed from ha-apps. It has the old app's options copied over unchanged (UniFi host and credentials, admin password, session secret, debug lease, webhook URL), plus boot auto, watchdog on and auto-update on.
+- At 15:07 the old `927d1334_kinder_portal` was stopped and the new app started. The old app is set to boot manual with the watchdog off, so it cannot take port 80 back on a reboot. It is still installed, and its repository is still registered, until the operator approves the uninstall (AC-3).
+- New app log: `Loaded kids.json from /config/kinder-portal/kids.json (4 kids)`, `SQLite ready at /data/portal.db`, `Kinder portal listening on :3000`. Attempt history starts empty, as agreed.
+- Through Ingress, `/admin` returns 302 to `/api/hassio_ingress/<token>/admin/login`. On the container port, `/admin/login` returns 200, the Admin login page. The app's network map is `3000/tcp -> 80`.
+- AC-2 is still open. The agent could not reach host port 80 from the LAN: the sandbox blocks LAN connections, and running outside it was refused. It needs one look at `http://<HA IP>/admin/login` from a LAN device, or the tablet check in AC-5.
+- The new app's Ingress panel is not yet shown in the sidebar (`ingress_panel: false`; the old one was true). ha-mcp cannot set that flag, so it is a toggle on the app's Info page.

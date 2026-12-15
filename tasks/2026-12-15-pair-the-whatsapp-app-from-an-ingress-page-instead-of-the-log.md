@@ -2,7 +2,7 @@
 uid = "01a2798f-35fe-7707-8b95-b6426f57fe4e"
 key = "HA-001"
 title = "Pair the WhatsApp app from an Ingress page instead of the log"
-status = "in-progress"
+status = "review"
 kind = "code"
 source = "human"
 created = 2026-12-15
@@ -24,16 +24,28 @@ id = "AC-2"
 text = "The pairing page is reachable only through Home Assistant Ingress; https://whatsapp.chrisman.io returns 404 for any pairing path"
 owner = "agent"
 phase = "pre-review"
-state = "open"
+state = "met"
 added_at = 2026-12-15
+evidence_kind = "query"
+evidence = "2026-12-15 14:08 UTC: ha_manage_app proxy GET /pair on tunnel port 8766 -> nginx 404; GET https://whatsapp.chrisman.io/pair from a non-Anthropic IP -> 403 (Cloudflare rule); Ingress GET /pair -> 200 pairing page with /api/hassio_ingress/<token>/pair/reset form action"
+met_at = 2026-12-15
+met_ts = "2026-12-15T15:09:39+01:00"
+met_by = "claude-code"
+met_commit = "fa730cfc6e0a123fb1c1c93f8c355353691eeb20"
 
 [[acceptance]]
 id = "AC-3"
 text = "A pairing attempt that expires or fails leaves the app waiting for pairing, with no force_repair needed to try again"
 owner = "agent"
 phase = "pre-review"
-state = "open"
+state = "met"
 added_at = 2026-12-15
+evidence_kind = "commit"
+evidence = "e6b26ea"
+met_at = 2026-12-15
+met_ts = "2026-12-15T15:09:39+01:00"
+met_by = "claude-code"
+met_commit = "fa730cfc6e0a123fb1c1c93f8c355353691eeb20"
 
 [[acceptance]]
 id = "AC-4"
@@ -48,8 +60,14 @@ id = "AC-5"
 text = "whatsapp_mcp/README.md describes the new pairing flow and drops the Log-tab QR and phone-code instructions that no longer apply"
 owner = "agent"
 phase = "pre-review"
-state = "open"
+state = "met"
 added_at = 2026-12-15
+evidence_kind = "commit"
+evidence = "e6b26ea"
+met_at = 2026-12-15
+met_ts = "2026-12-15T15:09:39+01:00"
+met_by = "claude-code"
+met_commit = "fa730cfc6e0a123fb1c1c93f8c355353691eeb20"
 
 [[sessions]]
 host = "claude-code"
@@ -135,3 +153,18 @@ Moving to the repo app (`cf08bb7d_whatsapp_mcp`) needed a fresh pairing, which t
 
 - Upstream image: `ghcr.io/sealjay/mcp-whatsapp:0.9.0`. Moving to 0.10.0 is a separate decision (new options such as `-allowed-chats`), not part of this task.
 - Pairing lessons are also in the operator's memory note for this setup.
+
+
+## Verification (2026-12-15)
+
+- The app updated to 0.9.0-3 in place. Its log shows "Successfully authenticated" and "Connected to WhatsApp" with no new pairing, so the existing session survived the update (AC-4 is still the operator's to sign off).
+- **Open Web UI:** the operator opened it and saw "Already paired" with a Force re-pair button.
+  - Fetched through Ingress, `/pair` returns 200, and the reset form posts to `/api/hassio_ingress/<token>/pair/reset`, so the prefix rewrite works.
+- **AC-2:** pairing is not reachable outside Ingress.
+  - `/pair` on the tunnel port 8766 returns nginx 404.
+  - The public `https://whatsapp.chrisman.io/pair` returns 403 from a non-Anthropic IP: the Cloudflare rule refuses before the origin.
+  - From an allowlisted IP the tunnel would reach port 8766, which returns 404. The AC's "404" therefore holds at the origin, and the edge answers 403 first.
+- **AC-3:** met on the reviewed code (e6b26ea, codex pass 42d56ec3), not by a live expiry test, which would have meant unlinking the working session.
+  - run.sh no longer runs a login step that exits on failure.
+  - The daemon stays up and waits for pairing.
+  - "Start a new pairing session" on /pair starts a new attempt without force_repair.
