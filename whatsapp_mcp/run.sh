@@ -34,7 +34,6 @@ opt() { jq -r --arg k "$1" '.[$k] // empty | tostring' "$OPTS"; }
 mcp_token=$(opt mcp_token)
 path_secret=$(opt path_secret)
 read_only=$(opt read_only)
-pair_phone=$(opt pair_phone)
 force_repair=$(opt force_repair)
 debug=$(opt debug)
 
@@ -57,20 +56,8 @@ flags=(-store "$STORE")
 [[ "$debug" == "true" ]] && flags+=(-debug)
 
 if [[ "$force_repair" == "true" ]]; then
-  log "WARNING: force_repair removes the WhatsApp session. Turn it off after pairing."
+  log "WARNING: force_repair removes the WhatsApp session. Turn it off again after pairing through the Web UI."
   rm -f "$DB" "$DB-wal" "$DB-shm"
-fi
-
-if [[ ! -e "$DB" ]]; then
-  wait_for_dns
-  if [[ -n "$pair_phone" ]]; then
-    log "On your phone: WhatsApp > Linked devices > Link a device > Link with phone number instead."
-    log "Then type the pairing code shown below."
-    whatsapp-mcp "${flags[@]}" login -phone "+${pair_phone#+}"
-  else
-    log "Scan the QR code below: WhatsApp > Linked devices > Link a device."
-    whatsapp-mcp "${flags[@]}" login
-  fi
 fi
 
 # Both values are restricted to A-Z a-z 0-9 _ -, so | is a safe sed delimiter.
@@ -85,6 +72,7 @@ serve=(serve -addr 127.0.0.1:8765 -allow-remote)
 
 nginx -c "$NGINX_CONF" &
 nginx_pid=$!
+log "To pair WhatsApp, open this app's \"Open Web UI\" in Home Assistant."
 
 # whatsapp-mcp exits when its first connect fails (e.g. during a DNS outage), so
 # restart it forever with backoff instead of letting the Supervisor give up.

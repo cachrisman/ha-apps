@@ -2,7 +2,7 @@
 uid = "01a2798f-35fe-7707-8b95-b6426f57fe4e"
 key = "HA-001"
 title = "Pair the WhatsApp app from an Ingress page instead of the log"
-status = "backlog"
+status = "in-progress"
 kind = "code"
 source = "human"
 created = 2026-12-15
@@ -50,6 +50,48 @@ owner = "agent"
 phase = "pre-review"
 state = "open"
 added_at = 2026-12-15
+
+[[sessions]]
+host = "claude-code"
+ref = "b60086b3-ee30-4655-924c-0489a7733f78"
+model_family = "claude"
+started = 2026-12-15
+role = "author"
+started_at = "2026-12-15T12:03:56+00:00"
+orchestrator = "f8de704a-180e-4e73-a043-2b7060ea0349"
+
+[[sessions]]
+host = "claude-code"
+ref = "e8d71fa2-5804-438b-8b55-a96087bbdd0a"
+model_family = "claude"
+started = 2026-12-15
+role = "author"
+started_at = "2026-12-15T12:18:11+00:00"
+orchestrator = "f8de704a-180e-4e73-a043-2b7060ea0349"
+
+[[reviews]]
+run_id = "b3f6be1e-0138-4839-bdc3-99674b0d67c1"
+model_family = "codex"
+verdict = "fail"
+reviewed_commit = "ba7461a46c225d555cc786c178fe99eddb1c3929"
+reviewed_paths = ["whatsapp_mcp/run.sh", "whatsapp_mcp/nginx.conf.tpl", "whatsapp_mcp/config.yaml", "whatsapp_mcp/README.md"]
+recorded_at = "2026-12-15T12:17:26+00:00"
+
+[[reviews]]
+run_id = "7c9989ca-fa6b-4c80-83b0-7dcbf541df79"
+model_family = "codex"
+verdict = "fail"
+reviewed_commit = "bb61e30054fc525d84b55efc0f73bd2b26fb9170"
+reviewed_paths = ["whatsapp_mcp/run.sh", "whatsapp_mcp/nginx.conf.tpl", "whatsapp_mcp/config.yaml", "whatsapp_mcp/README.md"]
+recorded_at = "2026-12-15T12:22:41+00:00"
+
+[[reviews]]
+run_id = "960ad49c-2e15-4813-939b-8661d7d15bc8"
+model_family = "codex"
+verdict = "fail"
+reviewed_commit = "bb61e30054fc525d84b55efc0f73bd2b26fb9170"
+reviewed_paths = ["whatsapp_mcp/run.sh", "whatsapp_mcp/nginx.conf.tpl", "whatsapp_mcp/config.yaml", "whatsapp_mcp/README.md"]
+recorded_at = "2026-12-15T12:26:07+00:00"
 +++
 
 ## Intent
