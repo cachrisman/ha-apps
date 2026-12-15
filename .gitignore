@@ -1,1 +1,10 @@
 .DS_Store
+
+# task-relay: per-run and generated files. Track only id, tasks.toml and tasks/audit.
+# No trailing slash on notes (TR-767): a linked worktree's notes dir may be a symlink.
+.task-relay/notes
+.task-relay/analytics/
+.task-relay/tldr/
+.task-relay/briefs/
+.task-relay/jobs/
+.task-relay/locks/

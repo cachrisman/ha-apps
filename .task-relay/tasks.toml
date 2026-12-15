@@ -1,0 +1,12 @@
+prefix = "HA"
+
+# An in-progress task without a usable author session fails lint after this many days (TR-162).
+in_progress_without_session_threshold_days = 3
+
+# Tasks created on or after this date are in enforced acceptance-criteria scope (TR-566):
+# code/docs tasks need a structured [[acceptance]] entry (or `tasks ac none --reason`) before review,
+# and body checkbox lists / "## Acceptance criteria" headings are lint errors. Set the day this repo started tracking tasks.
+acceptance_cutover = "2026-12-15"
+
+# [closure] evidence_close and [decisions] default are deliberately unset: both are operator controls,
+# turned on per repo by the operator. Unset means tasks are accepted by the operator and decisions are asked.
