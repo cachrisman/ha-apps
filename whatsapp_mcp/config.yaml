@@ -1,0 +1,25 @@
+name: WhatsApp MCP
+version: "0.9.0-2"
+slug: whatsapp_mcp
+description: WhatsApp MCP server (Sealjay/mcp-whatsapp 0.9.0) for Claude, behind a secret path
+url: https://github.com/Sealjay/mcp-whatsapp
+arch:
+  - aarch64
+  - amd64
+startup: application
+boot: auto
+backup: cold
+options:
+  mcp_token: ""
+  path_secret: ""
+  read_only: true
+  pair_phone: ""
+  force_repair: false
+  debug: false
+schema:
+  mcp_token: password
+  path_secret: password
+  read_only: bool
+  pair_phone: str?
+  force_repair: bool
+  debug: bool
